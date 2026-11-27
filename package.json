@@ -1,0 +1,30 @@
+{
+  "name": "atlax",
+  "private": true,
+  "license": "MIT",
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "setup": "node scripts/setup-env.mjs && npm install && cd backend && uv sync && cd .. && npm run db:up && npm run db:migrate && npm run db:seed",
+    "dev": "npm run db:up && npm run db:migrate && concurrently -k -n api,web -c blue,magenta \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "cd backend && uv run uvicorn app.main:app --reload --reload-dir app --port 8000 --no-proxy-headers --timeout-graceful-shutdown 2",
+    "dev:web": "npm run dev -w frontend",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:migrate": "cd backend && uv run alembic upgrade head",
+    "db:seed": "cd backend && uv run python -m app.cli seed",
+    "api:types": "cd backend && uv run python -m app.export_openapi ../frontend/openapi.json && cd .. && npm run api:types -w frontend",
+    "test": "npm run test:api && npm run test:web",
+    "test:api": "cd backend && uv run pytest -q",
+    "test:web": "npm test -w frontend",
+    "lint": "npm run lint:api && npm run lint:web",
+    "lint:api": "cd backend && uv run ruff check . && uv run ruff format --check .",
+    "lint:web": "npm run lint -w frontend && npm run format:check -w frontend && npm run typecheck -w frontend",
+    "build": "npm run build -w frontend",
+    "format": "cd backend && uv run ruff format . && cd .. && npm run format -w frontend"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  }
+}
