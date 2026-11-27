@@ -1,0 +1,77 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/figtree';
+
+@theme {
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Surfaces, from the page background up to borders and muted text. */
+  --color-ink-950: #0b0c1d;
+  --color-ink-900: #12132e;
+  --color-ink-850: #171940;
+  --color-ink-800: #1d2049;
+  --color-ink-700: #2a2d5e;
+  --color-ink-600: #3b3f7a;
+  --color-ink-400: #8e92c2;
+  --color-ink-300: #b7badf;
+  --color-ink-100: #eceeff;
+
+  /* Brand: white text on `brand` passes WCAG AA; `brand-light` is for text on dark. */
+  --color-brand: #5f50e6;
+  --color-brand-dark: #4d3fcf;
+  --color-brand-light: #9d94ff;
+  --color-accent: #56b8ff;
+
+  /* Friendly colors shared with the artwork and avatars. */
+  --color-fun-purple: #8b7cf6;
+  --color-fun-blue: #56b8ff;
+  --color-fun-pink: #f47ab8;
+  --color-fun-yellow: #fcc845;
+  --color-fun-green: #3fd9a0;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply min-h-screen bg-ink-950 font-sans text-ink-100 antialiased;
+    /* Two soft lights in the corners give the dark background some depth. */
+    background-image:
+      radial-gradient(60rem 40rem at 100% -10%, rgb(95 80 230 / 0.16), transparent 60%),
+      radial-gradient(50rem 36rem at -10% 110%, rgb(86 184 255 / 0.08), transparent 60%);
+    background-attachment: fixed;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply text-white;
+  }
+
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  label:has(input[type='checkbox']) {
+    cursor: pointer;
+  }
+
+  ::selection {
+    @apply bg-brand/60 text-white;
+  }
+}
+
+/* Toasts in the app's colors. */
+:root {
+  --toastify-color-dark: var(--color-ink-800);
+  --toastify-font-family: var(--font-sans);
+  --toastify-color-success: var(--color-fun-green);
+  --toastify-color-info: var(--color-accent);
+  --toastify-color-error: #f87171;
+  --toastify-color-progress-dark: var(--color-brand-light);
+}
+
+.Toastify__toast {
+  border: 1px solid var(--color-ink-700);
+  border-radius: 0.875rem;
+  font-size: 0.875rem;
+}
