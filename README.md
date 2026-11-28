@@ -6,13 +6,76 @@
 ![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-Match people and groups by shared preferences. English by default, with a Portuguese option.
+Match people and groups by shared preferences, then chat with them in real time.
+A full-stack app built with FastAPI, PostgreSQL and React. English by default, with a Portuguese option.
 
-| Folder | What it is |
+![Atlax home page](docs/screenshots/home.png)
+
+## Screenshots
+
+| People matches | Group matches |
 |---|---|
-| `backend/` | FastAPI, SQLAlchemy, Alembic (Python 3.12, managed by uv) |
-| `frontend/` | React, TypeScript, Vite, Tailwind, TanStack Query, i18next |
-| `docker-compose.yml` | PostgreSQL 17, only reachable from this computer on port 5433 |
+| ![People ranked by shared preferences](docs/screenshots/matches-people.png) | ![Groups ranked by shared topics](docs/screenshots/matches-groups.png) |
+| **Live chat** | **Sign in** |
+| ![Direct messages with a friend](docs/screenshots/chat.png) | ![Sign-in page](docs/screenshots/login.png) |
+| **Administration** | **On a phone** |
+| ![Admin page: preferences, groups and report](docs/screenshots/admin.png) | <img src="docs/screenshots/mobile-chat.png" alt="Chat on a phone" width="260"> |
+
+## Features
+
+- **Matching:** people and groups ranked by how many preferences they share with you, best first, paginated.
+- **Friends and blocking:** add friends, block someone to hide both of you from each other.
+- **Live chat:** direct messages and group chats update instantly, with older messages loading on demand.
+- **Groups:** join and leave groups, each with its own chat.
+- **Accounts:** sign up, change password, optional two-step login (authenticator app + recovery codes),
+  "sign out of other devices".
+- **Administration:** manage preferences and groups, download a report.
+- **Two languages:** English and Portuguese, switchable at any time.
+- **Responsive:** works on phones and desktops.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Browser
+        UI["React + TanStack Query<br/>typed client from OpenAPI"]
+    end
+    subgraph API["FastAPI (one or more processes)"]
+        R["routes"] --> S["services"] --> Repo["repositories"] --> M["models"]
+        L["listener thread<br/>(LISTEN)"]
+    end
+    DB[("PostgreSQL 17")]
+
+    UI -- "REST /api, HttpOnly cookie" --> R
+    L -- "server-sent events /api/events" --> UI
+    M --> DB
+    S -- "pg_notify in the same transaction" --> DB
+    DB -- "NOTIFY" --> L
+```
+
+The browser talks to one origin: in development Vite proxies `/api` to FastAPI, so there is no CORS
+setup. The frontend's API types are generated from the backend's OpenAPI schema, and CI fails if they
+fall out of date.
+
+## Technical decisions
+
+- **Session in an HttpOnly cookie, not localStorage.** JavaScript cannot read the token, so an XSS bug
+  cannot steal it. SameSite=Lax blocks cross-site form posts. Sessions are also stored on the server
+  (`login_sessions`), so signing out really ends the session instead of waiting for the token to expire.
+- **Jaccard index in SQL.** The score is shared preferences ÷ all distinct preferences of both sides,
+  which is simple to explain and does not favor people who tick everything. Scoring, ranking and paging
+  run in one query (`backend/app/repositories/similarity.py`), so only the requested page leaves the
+  database: about 60–80 ms per page on 20,000 users on a laptop. An earlier version scored in Python
+  and loaded every user into memory.
+- **Server-sent events with PostgreSQL `LISTEN/NOTIFY`, not WebSockets and Redis.** Chat updates only
+  flow from server to browser, which is what SSE is for, and Postgres already delivers notifications
+  between API processes. Events only name the conversation that changed; the browser reloads it through
+  the normal API, so every permission and block rule still applies.
+- **Layers: routes → services → repositories → models.** Routes only deal with HTTP, services hold the
+  business rules and commit, repositories hold every query. Each layer can be read and tested on its own.
+- **Tests against a real PostgreSQL**, not SQLite: the matching query, `LISTEN/NOTIFY` and constraints are
+  Postgres features. Each test runs in a transaction that is rolled back. 124 backend tests (98% coverage)
+  and 38 frontend tests run on every push.
 
 ## Run it
 
@@ -24,6 +87,12 @@ npm run dev     # app on http://localhost:5173, API docs on http://localhost:800
 ```
 
 Demo accounts: `admin`, `alice`, `bob`, `carol`, `dave`. Password: `demo12345`.
+
+| Folder | What it is |
+|---|---|
+| `backend/` | FastAPI, SQLAlchemy, Alembic (Python 3.12, managed by uv) |
+| `frontend/` | React, TypeScript, Vite, Tailwind, TanStack Query, i18next |
+| `docker-compose.yml` | PostgreSQL 17, only reachable from this computer on port 5433 |
 
 ## Commands
 
@@ -63,9 +132,8 @@ and the query client; `api/` is the only HTTP code.
 - **Login limit:** 5 failures per account and address, 30 per address, every 15 minutes
   (`LOGIN_*` settings in `backend/app/core/config.py`, can be overridden in `.env`).
 - **Sign-up limit:** 5 attempts per address (or IPv6 /64) per hour (`SIGNUP_*` settings).
-- **Sessions** are stored on the server (`login_sessions` table) and their id is inside the
-  signed cookie. Signing out deletes the row, so a copied cookie stops working at once instead of
-  staying valid until it expires. Profile → "Sign out of other devices" ends every other session.
+- **Sessions:** the session id is inside the signed cookie. Signing out deletes the row, so a copied
+  cookie stops working at once. Profile → "Sign out of other devices" ends every other session.
   Changing the password or turning on two-step login does the same.
 - **Two-step login** (optional, turned on in Profile): a code from an authenticator app (TOTP),
   or one of 10 single-use recovery codes. After the password, a 5-minute cookie allows only the
@@ -73,19 +141,11 @@ and the query client; `api/` is the only HTTP code.
   from any address (`TWO_FACTOR_*` settings). Turning it on signs out other devices. The app
   secret is stored as plain text in the database, like most small apps; encrypt it if the
   database could leak separately from the server.
-- **Matching** scores people and groups with the Jaccard index (shared preferences ÷ all distinct
-  preferences of both sides). Scoring, ranking and paging run in one SQL query
-  (`backend/app/repositories/similarity.py`), so only the requested page leaves the database.
-  On 20,000 users with 8 preferences each, a page takes about 60–80 ms on a laptop.
-- **Live chat** uses server-sent events and PostgreSQL `LISTEN/NOTIFY`, so it needs no Redis
-  and works with several API processes. Sending a message calls `pg_notify` in the same
-  transaction (no event if it rolls back); each process has one listening thread
-  (`backend/app/core/events.py`) that wakes the browser streams (`GET /api/events`). Events only
-  name the conversation that changed, and the browser reloads it through the normal API, so
-  every permission and block rule still applies. Streams end every 5 minutes and reconnect,
-  which re-checks the session. Older messages load 50 at a time.
+- **Live chat:** sending a message calls `pg_notify` in the same transaction (no event if it rolls
+  back); each process has one listening thread (`backend/app/core/events.py`) that wakes the browser
+  streams (`GET /api/events`). Streams end every 5 minutes and reconnect, which re-checks the
+  session. Older messages load 50 at a time.
 - **Artwork** is original, drawn with the shapes in `src/illustrations`.
-- **Session cookie** is HttpOnly; Vite proxies `/api`, so there is no CORS setup.
 
 ## Deploying
 
