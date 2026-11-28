@@ -76,6 +76,10 @@ fall out of date.
 - **Tests against a real PostgreSQL**, not SQLite: the matching query, `LISTEN/NOTIFY` and constraints are
   Postgres features. Each test runs in a transaction that is rolled back. 124 backend tests (98% coverage)
   and 38 frontend tests run on every push.
+- **End-to-end tests with Playwright** drive the real app in Chromium: signing up and getting matches,
+  signing out and in, and a live chat between two browsers that proves messages arrive without a
+  reload. They start their own API and frontend on separate ports, against a fresh `atlax_e2e`
+  database, so they can run while `npm run dev` is open.
 
 ## Run it
 
@@ -99,6 +103,7 @@ Demo accounts: `admin`, `alice`, `bob`, `carol`, `dave`. Password: `demo12345`.
 | Command | Does |
 |---|---|
 | `npm test` | Backend and frontend tests (backend uses a separate `atlax_test` database) |
+| `npm run test:e2e` | Playwright end-to-end tests (first time: `npx -w e2e playwright install chromium`) |
 | `npm run lint` | Ruff, ESLint, Prettier and TypeScript checks |
 | `npm run format` | Formats the backend (Ruff) and frontend (Prettier) code |
 | `npm run build` | Production build of the frontend |

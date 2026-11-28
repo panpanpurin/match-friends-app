@@ -16,6 +16,8 @@ __pycache__/
 node_modules/
 dist/
 *.tsbuildinfo
+playwright-report/
+test-results/
 
 # Editors / OS
 .vscode/

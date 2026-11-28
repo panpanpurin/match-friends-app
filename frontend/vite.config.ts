@@ -8,7 +8,8 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     // Same origin for the browser, so the session cookie works without CORS.
-    proxy: { '/api': 'http://127.0.0.1:8000' },
+    // API_PORT lets the end-to-end tests run their own API next to the dev one.
+    proxy: { '/api': `http://127.0.0.1:${process.env.API_PORT ?? 8000}` },
   },
   build: {
     rolldownOptions: {
