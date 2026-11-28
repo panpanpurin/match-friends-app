@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  POSTGRES_USER: atlax
+  POSTGRES_PASSWORD: ci-password
+  POSTGRES_DB: atlax
+  POSTGRES_HOST: 127.0.0.1
+  POSTGRES_PORT: 5432
+  SECRET_KEY: ci-secret-key-that-is-at-least-32-characters
+
+jobs:
+  backend:
+    name: Backend (lint, tests)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: atlax
+          POSTGRES_PASSWORD: ci-password
+          POSTGRES_DB: atlax
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U atlax -d atlax"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --locked
+      - name: Lint
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Test
+        run: uv run pytest -q --cov=app --cov-report=term-missing
+
+  frontend:
+    name: Frontend (lint, types, tests, build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: npm ci
+      - name: Lint
+        run: npm run lint:web
+      - name: API types match the backend
+        run: |
+          (cd backend && uv sync --locked)
+          npm run api:types
+          git diff --exit-code -- frontend/openapi.json frontend/src/api/schema.d.ts
+      - name: Test
+        run: npm run test:web
+      - name: Build
+        run: npm run build

@@ -1,5 +1,11 @@
 # Atlax
 
+[![CI](https://github.com/panpanpurin/match-friends-app/actions/workflows/ci.yml/badge.svg)](https://github.com/panpanpurin/match-friends-app/actions/workflows/ci.yml)
+![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)
+![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 Match people and groups by shared preferences. English by default, with a Portuguese option.
 
 | Folder | What it is |
