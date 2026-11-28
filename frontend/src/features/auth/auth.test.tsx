@@ -98,10 +98,7 @@ test('signing out returns to the login page, and the next sign-in starts at home
 
   await user.type(await screen.findByLabelText('Username'), 'carol');
   await user.type(screen.getByLabelText('Password'), 'secret-password{Enter}');
-  // Home is lazy-loaded, so allow longer than the default 1 s for its chunk.
-  expect(
-    await screen.findByRole('heading', { name: /Find people who share/ }, { timeout: 5000 }),
-  ).toBeVisible();
+  expect(await screen.findByRole('heading', { name: /Find people who share/ })).toBeVisible();
 });
 
 test('an expired session returns to the login page', async () => {

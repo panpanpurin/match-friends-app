@@ -32,7 +32,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
     css: false,
-    // Whole-app tests load pages on demand; under parallel load that can take a few seconds.
     testTimeout: 15_000,
+    // Loading every page up front (src/test/setup.ts) can take a while on a busy machine.
+    hookTimeout: 60_000,
   },
 });
