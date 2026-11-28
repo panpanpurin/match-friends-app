@@ -154,6 +154,24 @@ and the query client; `api/` is the only HTTP code.
 
 ## Deploying
 
+The production build runs in Docker with one command (needs `.env`, which `npm run setup` creates):
+
+```bash
+npm run prod:up     # builds the images, migrates, starts everything: http://localhost:8080
+docker compose -f docker-compose.prod.yml exec api python -m app.cli create-admin NAME
+npm run prod:down   # stops it (data is kept in its own volume)
+```
+
+| Service | Image | What it does |
+|---|---|---|
+| `web` | `frontend/Dockerfile` | nginx (non-root) serving the built frontend and proxying `/api`: SPA routes, long-lived caching for hashed assets, security headers and a Content-Security-Policy, no buffering for live updates |
+| `api` | `backend/Dockerfile` | uvicorn (non-root) with only the runtime dependencies, installed by uv from the lockfile; not published, reachable only through nginx |
+| `migrate` | same as `api` | runs `alembic upgrade head` once; the API starts only after it succeeds |
+| `db` | `postgres:17-alpine` | data in the `atlax-prod_db-data` volume, separate from development |
+
+CI builds both images, starts the stack and checks it through nginx on every push. The stack
+serves plain HTTP on localhost; for a real deployment, put it behind a proxy that terminates HTTPS.
+
 - Set `ENVIRONMENT=production` (secure cookies, no demo data) and serve over HTTPS.
 - Serve `frontend/dist` and `/api` from the same domain.
 - The login limit needs the visitor's address. Behind a reverse proxy, run uvicorn with

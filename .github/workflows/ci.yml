@@ -122,3 +122,32 @@ jobs:
           name: playwright-report
           path: e2e/playwright-report
           retention-days: 7
+
+  docker:
+    name: Production images (build, start, smoke test)
+    runs-on: ubuntu-latest
+    env:
+      COMPOSE_FILE: docker-compose.prod.yml
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build and start
+        run: docker compose up --build -d --wait
+      - name: Smoke test through nginx
+        run: |
+          set -eu
+          base=http://localhost:8080
+          curl -fsS "$base/api/health"
+          curl -fsS "$base/matches/people" | grep -q '<div id="root">'
+          curl -fsSI "$base/" | grep -qi 'content-security-policy'
+          status=$(curl -s -o /dev/null -w '%{http_code}' -c cookies \
+            -H 'content-type: application/json' \
+            -d '{"username":"smoke_test","password":"smoke-password"}' "$base/api/auth/register")
+          test "$status" = 201
+          grep -q 'atlax_session' cookies
+          curl -fsS -b cookies "$base/api/me" | grep -q '"username":"smoke_test"'
+      - name: Logs
+        if: failure()
+        run: docker compose logs
+      - name: Stop
+        if: always()
+        run: docker compose down -v

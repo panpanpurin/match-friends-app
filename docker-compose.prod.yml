@@ -1,0 +1,71 @@
+# The whole app as it would run in production: npm run prod:up, then http://localhost:8080
+# Reads POSTGRES_* and SECRET_KEY from .env (npm run setup creates it).
+# A separate project from the development database, with its own data volume.
+name: atlax-prod
+
+x-api-env: &api-env
+  ENVIRONMENT: production
+  POSTGRES_USER: ${POSTGRES_USER:?set in .env}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+  POSTGRES_DB: ${POSTGRES_DB:?set in .env}
+  POSTGRES_HOST: db
+  POSTGRES_PORT: 5432
+  SECRET_KEY: ${SECRET_KEY:?set in .env}
+  # Only nginx can reach the API (its port is not published), so any address on this
+  # network is a trusted proxy. With a public API port, list the proxy address instead.
+  FORWARDED_ALLOW_IPS: "*"
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  migrate:
+    image: atlax-api
+    build: ./backend
+    command: ["alembic", "upgrade", "head"]
+    environment: *api-env
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    image: atlax-api
+    build: ./backend
+    environment: *api-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  web:
+    image: atlax-web
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  db-data:
