@@ -7,13 +7,14 @@ import { AdminArt } from '../../illustrations';
 import { usePreferences } from '../preferences/usePreferences';
 import { CatalogueEditor } from './CatalogueEditor';
 import { GroupCreator } from './GroupCreator';
-import { GroupRemover } from './GroupRemover';
+import { GroupManager } from './GroupManager';
 import { ReportButton } from './ReportButton';
+import { UserManager } from './UserManager';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <Card>
-      <section>
+      <section aria-label={title}>
         <SectionTitle>{title}</SectionTitle>
         {children}
       </section>
@@ -38,14 +39,17 @@ export function AdminPage() {
           </div>
         )}
       </QueryState>
-      <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
+      <div className="grid gap-6 lg:grid-cols-2">
         <Section title={t('admin.groupsLabel')}>
-          <GroupRemover />
+          <GroupManager />
         </Section>
-        <Section title={t('admin.report')}>
-          <ReportButton />
+        <Section title={t('admin.usersLabel')}>
+          <UserManager />
         </Section>
       </div>
+      <Section title={t('admin.report')}>
+        <ReportButton />
+      </Section>
     </PagePanel>
   );
 }

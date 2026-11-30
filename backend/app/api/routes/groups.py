@@ -37,6 +37,13 @@ def get_group(group_id: PathId, user: CurrentUser, groups: GroupServiceDep) -> G
     return groups.detail(user, group_id)
 
 
+@router.put("/{group_id}")
+def update_group(
+    group_id: PathId, data: GroupIn, admin: AdminUser, groups: GroupServiceDep
+) -> GroupOut:
+    return groups.update(admin, group_id, data.name, data.preference_ids)
+
+
 @router.delete("/{group_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_group(group_id: PathId, _: AdminUser, groups: GroupServiceDep) -> None:
     groups.delete(group_id)

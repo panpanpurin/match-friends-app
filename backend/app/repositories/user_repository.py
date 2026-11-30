@@ -38,6 +38,15 @@ class UserRepository:
         page = query.order_by(func.lower(User.username)).limit(limit).offset(offset)
         return self.session.scalars(page).all(), total
 
+    def search_all(self, search: str, limit: int, offset: int) -> tuple[Sequence[User], int]:
+        """Every account, blocks ignored: the administrators' view."""
+        query = select(User)
+        if search:
+            query = query.where(User.username.icontains(search, autoescape=True))
+        total = self.session.scalar(select(func.count()).select_from(query.subquery())) or 0
+        page = query.order_by(func.lower(User.username), User.id).limit(limit).offset(offset)
+        return self.session.scalars(page).all(), total
+
     def ranked_matches(
         self, viewer_id: int, limit: int, offset: int
     ) -> tuple[Sequence[Row[tuple[int, str, float, bool]]], int]:

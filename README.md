@@ -19,7 +19,7 @@ A full-stack app built with FastAPI, PostgreSQL and React. English by default, w
 | **Live chat** | **Sign in** |
 | ![Direct messages with a friend](docs/screenshots/chat.png) | ![Sign-in page](docs/screenshots/login.png) |
 | **Administration** | **On a phone** |
-| ![Admin page: preferences, groups and report](docs/screenshots/admin.png) | <img src="docs/screenshots/mobile-chat.png" alt="Chat on a phone" width="260"> |
+| ![Admin page: groups, accounts and report](docs/screenshots/admin.png) | <img src="docs/screenshots/mobile-chat.png" alt="Chat on a phone" width="260"> |
 
 ## Features
 
@@ -29,7 +29,8 @@ A full-stack app built with FastAPI, PostgreSQL and React. English by default, w
 - **Groups:** join and leave groups, each with its own chat.
 - **Accounts:** sign up, change password, optional two-step login (authenticator app + recovery codes),
   "sign out of other devices".
-- **Administration:** manage preferences and groups, download a report.
+- **Administration:** manage preferences, create, edit and delete groups, find and delete accounts,
+  download a report.
 - **Two languages:** English and Portuguese, switchable at any time.
 - **Responsive:** works on phones and desktops.
 
@@ -74,8 +75,8 @@ fall out of date.
 - **Layers: routes → services → repositories → models.** Routes only deal with HTTP, services hold the
   business rules and commit, repositories hold every query. Each layer can be read and tested on its own.
 - **Tests against a real PostgreSQL**, not SQLite: the matching query, `LISTEN/NOTIFY` and constraints are
-  Postgres features. Each test runs in a transaction that is rolled back. 124 backend tests (98% coverage)
-  and 38 frontend tests run on every push.
+  Postgres features. Each test runs in a transaction that is rolled back. 130 backend tests (98% coverage)
+  and 42 frontend tests run on every push.
 - **End-to-end tests with Playwright** drive the real app in Chromium: signing up and getting matches,
   signing out and in, and a live chat between two browsers that proves messages arrive without a
   reload. They start their own API and frontend on separate ports, against a fresh `atlax_e2e`

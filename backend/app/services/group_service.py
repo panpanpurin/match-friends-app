@@ -12,6 +12,10 @@ from app.schemas.user import UserOut
 from app.services.preference_service import PreferenceService
 
 
+def _name_taken() -> ConflictError:
+    return ConflictError("group_name_taken", "A group with that name already exists.")
+
+
 class GroupService:
     def __init__(self, session: Session) -> None:
         self.session = session
@@ -32,16 +36,21 @@ class GroupService:
         )
 
     def create(self, viewer: User, name: str, preference_ids: list[int]) -> GroupOut:
-        taken = ConflictError("group_name_taken", "A group with that name already exists.")
         if self.groups.get_by_name(name):
-            raise taken
+            raise _name_taken()
         group = Group(name=name, preferences=self.preferences.resolve(preference_ids))
         self.groups.add(group)
-        try:
-            self.session.commit()
-        except IntegrityError as error:  # two requests raced for the same name
-            self.session.rollback()
-            raise taken from error
+        self._commit_name_change()
+        return self._present(viewer, [group])[0]
+
+    def update(self, viewer: User, group_id: int, name: str, preference_ids: list[int]) -> GroupOut:
+        group = self.require(group_id)
+        same_name = self.groups.get_by_name(name)
+        if same_name is not None and same_name.id != group.id:
+            raise _name_taken()
+        group.name = name
+        group.preferences = self.preferences.resolve(preference_ids)
+        self._commit_name_change()
         return self._present(viewer, [group])[0]
 
     def delete(self, group_id: int) -> None:
@@ -63,6 +72,13 @@ class GroupService:
         if group is None:
             raise NotFoundError("group_not_found", "Group not found.")
         return group
+
+    def _commit_name_change(self) -> None:
+        try:
+            self.session.commit()
+        except IntegrityError as error:  # two requests raced for the same name
+            self.session.rollback()
+            raise _name_taken() from error
 
     def _present(self, viewer: User, groups: Sequence[Group]) -> list[GroupOut]:
         counts = self.groups.member_counts([group.id for group in groups])

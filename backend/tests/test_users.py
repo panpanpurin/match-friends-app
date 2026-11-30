@@ -67,6 +67,26 @@ def test_blocking_hides_both_users_and_ends_the_friendship(world: World) -> None
     assert usernames(as_carol.get("/api/users")) == ["bob"]
 
 
+def test_admins_list_every_account(world: World) -> None:
+    bob, carol = world.user("bob"), world.user("carol")
+    admin = world.user("root", is_admin=True)
+    as_admin = world.sign_in(admin)
+    world.sign_in(bob).put(f"/api/me/blocked/{admin.id}")  # blocks do not hide anyone here
+
+    page = as_admin.get("/api/admin/users", params={"limit": 2}).json()
+    assert page["total"] == 3
+    assert page["items"] == [
+        {"id": bob.id, "username": "bob", "is_admin": False},
+        {"id": carol.id, "username": "carol", "is_admin": False},
+    ]
+    rest = as_admin.get("/api/admin/users", params={"limit": 2, "offset": 2}).json()["items"]
+    assert rest == [{"id": admin.id, "username": "root", "is_admin": True}]
+    found = as_admin.get("/api/admin/users", params={"search": "CAR"}).json()["items"]
+    assert [u["username"] for u in found] == ["carol"]
+
+    assert world.sign_in(carol).get("/api/admin/users").json()["code"] == "admin_only"
+
+
 def test_only_admins_delete_users(world: World) -> None:
     bob = world.user("bob")
     admin = world.user("root", is_admin=True)

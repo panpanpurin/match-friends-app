@@ -33,6 +33,12 @@ class UserOut(ORMModel):
     username: str
 
 
+class AdminUserOut(UserOut):
+    """What administrators see in the user list."""
+
+    is_admin: bool
+
+
 class GroupRefOut(ORMModel):
     id: int
     name: str

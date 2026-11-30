@@ -24,6 +24,9 @@ class UserService:
     ) -> tuple[Sequence[User], int]:
         return self.users.search(viewer.id, search, limit, offset)
 
+    def search_all(self, search: str, limit: int, offset: int) -> tuple[Sequence[User], int]:
+        return self.users.search_all(search, limit, offset)
+
     def profile(self, user: User) -> MeOut:
         return MeOut(
             id=user.id,
