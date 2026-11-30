@@ -188,7 +188,3 @@ serves plain HTTP on localhost; for a real deployment, put it behind a proxy tha
   `--proxy-headers --forwarded-allow-ips <proxy address>`, and have the proxy **replace** the
   `X-Forwarded-For` header. Without a proxy, use `--no-proxy-headers`: uvicorn trusts
   forwarded addresses sent from the same machine by default.
-
-## License
-
-[MIT](LICENSE)
