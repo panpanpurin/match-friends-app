@@ -13,9 +13,10 @@ declare module '@tanstack/react-query' {
 }
 
 /** Signed out: the guards react to `me` being null, and the previous user's data is dropped. */
-export function endSession(client: QueryClient): void {
+export function endSession(client: QueryClient, { signedOut = false } = {}): void {
   client.setQueryData<Me | null>(queryKeys.me, null);
   client.removeQueries({ predicate: (query) => query.queryKey[0] !== queryKeys.me[0] });
+  if (signedOut) client.setQueryData(queryKeys.signedOut, true);
 }
 
 export function createQueryClient(): QueryClient {

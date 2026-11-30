@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createContext, useContext } from 'react';
-import { useNavigate } from 'react-router';
 import { api, unwrap } from '../../api/client';
 import { ApiError } from '../../api/errors';
 import type { Me } from '../../api/types';
@@ -45,7 +44,9 @@ function useStartSession<T, R>(
     mutationFn: request,
     meta: { inlineError: true },
     onSuccess: async (result) => {
-      if (signedIn(result)) await client.invalidateQueries({ queryKey: queryKeys.me });
+      if (!signedIn(result)) return;
+      client.removeQueries({ queryKey: queryKeys.signedOut });
+      await client.invalidateQueries({ queryKey: queryKeys.me });
     },
   });
 }
@@ -73,15 +74,11 @@ export function useLogoutOthers() {
   return useMutation({ mutationFn: () => unwrap(api.POST('/api/auth/logout-others')) });
 }
 
+/** The guard then sends the browser to the login page, and the next sign-in starts at home. */
 export function useLogout() {
   const client = useQueryClient();
-  const navigate = useNavigate();
   return useMutation({
     mutationFn: () => unwrap(api.POST('/api/auth/logout')),
-    onSuccess: async () => {
-      // First, so the next person to sign in does not land on this user's page.
-      await navigate('/');
-      endSession(client);
-    },
+    onSuccess: () => endSession(client, { signedOut: true }),
   });
 }

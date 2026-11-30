@@ -1,11 +1,14 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { QueryState } from '../components/QueryState';
 import { MeContext, useMe, useSession } from '../features/auth/session';
 import { NotFoundPage } from './NotFoundPage';
+import { queryKeys } from './queryKeys';
 
 export function RequireUser() {
   const session = useSession();
   const location = useLocation();
+  const client = useQueryClient();
   return (
     <QueryState query={session}>
       {(me) =>
@@ -14,7 +17,12 @@ export function RequireUser() {
             <Outlet />
           </MeContext>
         ) : (
-          <Navigate to="/login" replace state={{ from: location.pathname }} />
+          <Navigate
+            to="/login"
+            replace
+            // After a sign-out the next person should start at home, not on this user's page.
+            state={client.getQueryData(queryKeys.signedOut) ? null : { from: location.pathname }}
+          />
         )
       }
     </QueryState>
