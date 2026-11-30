@@ -16,8 +16,6 @@ A full-stack app built with FastAPI, PostgreSQL and React. English by default, w
 | People matches | Group matches |
 |---|---|
 | ![People ranked by shared preferences](docs/screenshots/matches-people.png) | ![Groups ranked by shared topics](docs/screenshots/matches-groups.png) |
-| **Sign in** | |
-| ![Sign-in page](docs/screenshots/login.png) | |
 
 ## Features
 
