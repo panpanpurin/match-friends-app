@@ -93,7 +93,7 @@ test('signing out returns to the login page, and the next sign-in starts at home
     ],
   });
   const user = renderApp('/profile');
-  await user.click(await screen.findByRole('button', { name: 'Open user menu' }));
+  await user.click(await screen.findByRole('button', { name: /Open user menu/ }));
   await user.click(await screen.findByRole('menuitem', { name: 'Sign out' }));
 
   await user.type(await screen.findByLabelText('Username'), 'carol');

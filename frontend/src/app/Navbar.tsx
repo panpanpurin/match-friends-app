@@ -80,10 +80,10 @@ export function Navbar() {
             <LanguageSwitcher />
           </div>
           <Menu>
-            <MenuButton
-              aria-label={t('nav.openUserMenu')}
-              className="flex items-center gap-2 rounded-full border border-ink-700 bg-ink-900 py-1 pr-2.5 pl-1 text-sm font-semibold text-ink-100 hover:border-ink-600 data-open:border-brand-light"
-            >
+            {/* Hidden label instead of aria-label, so the visible username stays part of the
+                button's name (voice control users say what they see). */}
+            <MenuButton className="flex items-center gap-2 rounded-full border border-ink-700 bg-ink-900 py-1 pr-2.5 pl-1 text-sm font-semibold text-ink-100 hover:border-ink-600 data-open:border-brand-light">
+              <span className="sr-only">{t('nav.openUserMenu')}</span>
               <Avatar name={me.username} size="sm" />
               <span className="hidden max-w-32 truncate md:inline">{me.username}</span>
               <ChevronDownIcon className="size-4 text-ink-400" aria-hidden="true" />
