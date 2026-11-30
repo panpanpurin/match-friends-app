@@ -77,12 +77,19 @@ The longer reasoning, with trade-offs, is in [docs/architecture.md](docs/archite
 - **Layers: routes → services → repositories → models.** Routes only deal with HTTP, services hold the
   business rules and commit, repositories hold every query. Each layer can be read and tested on its own.
 - **Tests against a real PostgreSQL**, not SQLite: the matching query, `LISTEN/NOTIFY` and constraints are
-  Postgres features. Each test runs in a transaction that is rolled back. 130 backend tests (98% coverage)
+  Postgres features. Each test runs in a transaction that is rolled back. 141 backend tests (98% coverage)
   and 42 frontend tests run on every push.
 - **End-to-end tests with Playwright** drive the real app in Chromium: signing up and getting matches,
   signing out and in, and a live chat between two browsers that proves messages arrive without a
   reload. They start their own API and frontend on separate ports, against a fresh `atlax_e2e`
   database, so they can run while `npm run dev` is open.
+- **Accessibility checked on every push:** axe-core scans every page (signed out and signed in, plus
+  the open menus on desktop and phone) against WCAG 2.2 AA inside the Playwright run.
+- **Logs with a request id:** nginx gives each request an id, the API adds it to every log line and
+  returns it in `X-Request-ID`, so one request can be followed from the proxy to the error. Logs are
+  JSON lines in production and short readable lines in development.
+- **Kept up to date:** Dependabot opens weekly grouped updates for npm, Python (uv), GitHub Actions
+  and the Docker base images; a pre-commit hook lints and formats staged files.
 
 ## Run it
 
@@ -178,7 +185,7 @@ npm run prod:down   # stops it (data is kept in its own volume)
 CI builds both images, starts the stack and checks it through nginx on every push. The stack
 serves plain HTTP on localhost; for a real deployment, put it behind a proxy that terminates HTTPS.
 
-- Set `ENVIRONMENT=production` (secure cookies, no demo data) and serve over HTTPS.
+- Set `ENVIRONMENT=production` (secure cookies, no demo data, JSON logs) and serve over HTTPS.
 - Serve `frontend/dist` and `/api` from the same domain.
 - The login limit needs the visitor's address. Behind a reverse proxy, run uvicorn with
   `--proxy-headers --forwarded-allow-ips <proxy address>`, and have the proxy **replace** the
