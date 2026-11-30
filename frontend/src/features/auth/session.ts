@@ -71,7 +71,11 @@ export function useRegister() {
 
 /** Ends every other session; the server gives this browser a fresh cookie. */
 export function useLogoutOthers() {
-  return useMutation({ mutationFn: () => unwrap(api.POST('/api/auth/logout-others')) });
+  return useMutation({
+    mutationFn: () => unwrap(api.POST('/api/auth/logout-others')),
+    // The profile page shows the error itself, so no toast as well.
+    meta: { inlineError: true },
+  });
 }
 
 /** The guard then sends the browser to the login page, and the next sign-in starts at home. */
