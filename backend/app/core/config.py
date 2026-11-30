@@ -14,6 +14,10 @@ class Settings(BaseSettings):
 
     environment: Literal["development", "production"] = "development"
 
+    # JSON lines in production, readable text in development, unless set.
+    log_format: Literal["json", "text"] | None = None
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+
     postgres_user: str
     postgres_password: str
     postgres_db: str
@@ -50,6 +54,10 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.environment == "production"
+
+    @property
+    def json_logs(self) -> bool:
+        return self.log_format == "json" if self.log_format else self.is_production
 
     def database_url(self, database: str | None = None) -> URL:
         return URL.create(

@@ -4,7 +4,7 @@
 name: atlax-prod
 
 x-api-env: &api-env
-  ENVIRONMENT: production
+  ENVIRONMENT: production  # also switches the API's logs to JSON lines
   POSTGRES_USER: ${POSTGRES_USER:?set in .env}
   POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
   POSTGRES_DB: ${POSTGRES_DB:?set in .env}

@@ -7,6 +7,7 @@ from app.api.routes import admin, auth, events, groups, matches, me, messages, p
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
 from app.core.events import EventBroker
+from app.core.log import RequestIdMiddleware, configure_logging
 
 
 @asynccontextmanager
@@ -18,6 +19,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 def create_app() -> FastAPI:
+    settings = get_settings()
+    configure_logging(json_lines=settings.json_logs, level=settings.log_level)
     app = FastAPI(
         title="Atlax API",
         docs_url="/api/docs",
@@ -27,6 +30,7 @@ def create_app() -> FastAPI:
     )
     app.state.broker = EventBroker()
     register_error_handlers(app)
+    app.add_middleware(RequestIdMiddleware)
 
     api = APIRouter(prefix="/api")
     for module in (auth, me, users, preferences, groups, matches, messages, events, admin):
