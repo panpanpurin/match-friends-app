@@ -9,17 +9,15 @@
 Match people and groups by shared preferences, then chat with them in real time.
 A full-stack app built with FastAPI, PostgreSQL and React. English by default, with a Portuguese option.
 
-![Atlax home page](docs/screenshots/home.png)
+![Live chat between two matched friends](docs/screenshots/chat.png)
 
 ## Screenshots
 
 | People matches | Group matches |
 |---|---|
 | ![People ranked by shared preferences](docs/screenshots/matches-people.png) | ![Groups ranked by shared topics](docs/screenshots/matches-groups.png) |
-| **Live chat** | **Sign in** |
-| ![Direct messages with a friend](docs/screenshots/chat.png) | ![Sign-in page](docs/screenshots/login.png) |
-| **Administration** | **On a phone** |
-| ![Admin page: groups, accounts and report](docs/screenshots/admin.png) | <img src="docs/screenshots/mobile-chat.png" alt="Chat on a phone" width="260"> |
+| **Sign in** | |
+| ![Sign-in page](docs/screenshots/login.png) | |
 
 ## Features
 

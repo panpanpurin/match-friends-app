@@ -1,2 +1,4 @@
 * text=auto eol=lf
 *.png binary
+# Alembic's template for new migrations; kept out of GitHub's language bar.
+backend/migrations/script.py.mako linguist-generated
