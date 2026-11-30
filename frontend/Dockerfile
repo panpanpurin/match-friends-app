@@ -13,7 +13,7 @@ COPY frontend/ frontend/
 RUN npm run build --workspace=frontend
 
 # Runs as a non-root user and listens on 8080.
-FROM nginxinc/nginx-unprivileged:1.28-alpine
+FROM nginxinc/nginx-unprivileged:1.31-alpine
 COPY frontend/nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY frontend/nginx/security-headers.conf /etc/nginx/security-headers.conf
 COPY --from=build /src/frontend/dist /usr/share/nginx/html
