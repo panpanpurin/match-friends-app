@@ -60,6 +60,8 @@ fall out of date.
 
 ## Technical decisions
 
+The longer reasoning, with trade-offs, is in [docs/architecture.md](docs/architecture.md).
+
 - **Session in an HttpOnly cookie, not localStorage.** JavaScript cannot read the token, so an XSS bug
   cannot steal it. SameSite=Lax blocks cross-site form posts. Sessions are also stored on the server
   (`login_sessions`), so signing out really ends the session instead of waiting for the token to expire.
