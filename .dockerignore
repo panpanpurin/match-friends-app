@@ -4,6 +4,7 @@
 .env.*
 **/node_modules/
 frontend/dist/
+frontend/coverage/
 backend/
 e2e/tests/
 e2e/playwright-report/
