@@ -1,0 +1,36 @@
+# Weekly dependency updates. Minor and patch updates are grouped into one pull request per
+# ecosystem so they are quick to review; major updates come one by one.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: / # the workspace root: frontend and e2e share one lockfile
+    schedule:
+      interval: weekly
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: uv
+    directory: /backend
+    schedule:
+      interval: weekly
+    groups:
+      python-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: docker
+    directories: [/backend, /frontend]
+    schedule:
+      interval: weekly
+    ignore:
+      # New Python, Node and nginx major versions are upgraded on purpose, not by a bot.
+      - dependency-name: '*'
+        update-types: [version-update:semver-major]
