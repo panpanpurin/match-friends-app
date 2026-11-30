@@ -26,9 +26,12 @@
     "lint:api": "cd backend && uv run ruff check . && uv run ruff format --check .",
     "lint:web": "npm run lint -w frontend && npm run format:check -w frontend && npm run typecheck -w frontend",
     "build": "npm run build -w frontend",
-    "format": "cd backend && uv run ruff format . && cd .. && npm run format -w frontend"
+    "format": "cd backend && uv run ruff format . && cd .. && npm run format -w frontend",
+    "prepare": "husky"
   },
   "devDependencies": {
-    "concurrently": "^10.0.7"
+    "concurrently": "^10.0.7",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.3"
   }
 }

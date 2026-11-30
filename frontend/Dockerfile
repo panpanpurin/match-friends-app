@@ -7,7 +7,8 @@ WORKDIR /src
 COPY package.json package-lock.json ./
 COPY frontend/package.json frontend/
 COPY e2e/package.json e2e/
-RUN --mount=type=cache,target=/root/.npm npm ci --workspace=frontend --include-workspace-root=false
+# --ignore-scripts: the root "prepare" script installs git hooks, which the image does not need.
+RUN --mount=type=cache,target=/root/.npm npm ci --workspace=frontend --include-workspace-root=false --ignore-scripts
 COPY frontend/ frontend/
 RUN npm run build --workspace=frontend
 

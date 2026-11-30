@@ -112,6 +112,9 @@ Demo accounts: `admin`, `alice`, `bob`, `carol`, `dave`. Password: `demo12345`.
 | `npm run db:migrate` | Applies database migrations |
 | `npm run db:down` | Stops PostgreSQL (data is kept) |
 
+A pre-commit hook (installed by `npm install`) runs Ruff on staged Python files and ESLint and
+Prettier on staged frontend files, fixing what it can and stopping the commit on errors it cannot fix.
+
 Run inside `backend/`:
 
 ```bash
