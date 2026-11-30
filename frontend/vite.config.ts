@@ -35,5 +35,9 @@ export default defineConfig({
     testTimeout: 15_000,
     // Loading every page up front (src/test/setup.ts) can take a while on a busy machine.
     hookTimeout: 60_000,
+    coverage: {
+      include: ['src/**'],
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/test/**', 'src/api/schema.d.ts', 'src/main.tsx'],
+    },
   },
 });

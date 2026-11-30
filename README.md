@@ -76,7 +76,7 @@ The longer reasoning, with trade-offs, is in [docs/architecture.md](docs/archite
   business rules and commit, repositories hold every query. Each layer can be read and tested on its own.
 - **Tests against a real PostgreSQL**, not SQLite: the matching query, `LISTEN/NOTIFY` and constraints are
   Postgres features. Each test runs in a transaction that is rolled back. 141 backend tests (98% coverage)
-  and 42 frontend tests run on every push.
+  and 77 frontend tests (97% coverage) run on every push.
 - **End-to-end tests with Playwright** drive the real app in Chromium: signing up and getting matches,
   signing out and in, and a live chat between two browsers that proves messages arrive without a
   reload. They start their own API and frontend on separate ports, against a fresh `atlax_e2e`
@@ -111,6 +111,7 @@ Demo accounts: `admin`, `alice`, `bob`, `carol`, `dave`. Password: `demo12345`.
 | Command | Does |
 |---|---|
 | `npm test` | Backend and frontend tests (backend uses a separate `atlax_test` database) |
+| `npm run test:coverage -w frontend` | Frontend tests with a coverage report |
 | `npm run test:e2e` | Playwright end-to-end tests (first time: `npx -w e2e playwright install chromium`) |
 | `npm run lint` | Ruff, ESLint, Prettier and TypeScript checks |
 | `npm run format` | Formats the backend (Ruff) and frontend (Prettier) code |
